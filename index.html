@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SPK-SIG | Prioritas Pengembangan Pariwisata Kabupaten Bogor</title>
+  <meta name="description" content="Sistem pendukung keputusan geospasial berbasis AHP dan analisis GIS untuk menentukan prioritas pengembangan kawasan pariwisata Kabupaten Bogor.">
+
+  <!-- Google Fonts: Montserrat & Manrope -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Esri Leaflet (Official ArcGIS for Leaflet) -->
+  <script src="https://unpkg.com/esri-leaflet@3.0.12/dist/esri-leaflet.js"></script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="landing.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ==================== LANDING VIEW ==================== -->
+  <div id="landing-view" role="region" aria-label="Halaman Pembuka SPK-SIG">
+    <div class="hero">
+
+      <div class="visual" id="visual" aria-hidden="true">
+        <svg viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" focusable="false">
+          <defs>
+            <radialGradient id="fade" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#fff"/>
+              <stop offset=".45" stop-color="#fff" stop-opacity=".85"/>
+              <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+            </radialGradient>
+            <mask id="fadeMask" maskUnits="userSpaceOnUse" x="0" y="0" width="800" height="800">
+              <rect width="800" height="800" fill="url(#fade)"/>
+            </mask>
+            <radialGradient id="blush" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#FF4FA3" stop-opacity=".22"/>
+              <stop offset=".55" stop-color="#FF4FA3" stop-opacity=".05"/>
+              <stop offset="1" stop-color="#FF4FA3" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="scan" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#FF4FA3" stop-opacity="0"/>
+              <stop offset=".5" stop-color="#FF4FA3" stop-opacity=".28"/>
+              <stop offset="1" stop-color="#FF4FA3" stop-opacity="0"/>
+            </linearGradient>
+            <pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse">
+              <path d="M80 0H0V80" fill="none" stroke="#8FA3C8" stroke-opacity=".09" stroke-width=".6"/>
+            </pattern>
+          </defs>
+
+          <circle class="blush" cx="430" cy="360" r="330" fill="url(#blush)"/>
+
+          <g mask="url(#fadeMask)">
+            <rect width="800" height="800" fill="url(#grid)"/>
+            <g class="ticks" fill="#8FA3C8" fill-opacity=".45" font-size="9" letter-spacing="1.2">
+              <text x="84" y="76">106°40′E</text>
+              <text x="404" y="76">106°48′E</text>
+              <text x="84" y="396" transform="rotate(-90 84 396)">6°35′S</text>
+              <text x="724" y="716" text-anchor="end">6°38′S</text>
+            </g>
+            <g class="contours" id="contours" fill="none" stroke-linejoin="round"></g>
+            <rect class="scan" x="0" y="0" width="800" height="90" fill="url(#scan)"/>
+            <g class="markers">
+              <g class="marker" style="--d:0s"><circle class="ring" cx="402" cy="338" r="4"/><circle class="dot" cx="402" cy="338" r="2.2"/></g>
+              <g class="marker" style="--d:-2.6s"><circle class="ring" cx="548" cy="470" r="4"/><circle class="dot" cx="548" cy="470" r="2.2"/></g>
+              <g class="marker" style="--d:-4.8s"><circle class="ring" cx="290" cy="520" r="4"/><circle class="dot" cx="290" cy="520" r="2.2"/></g>
+              <path class="cross" d="M402 322v32M386 338h32" />
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <section class="content" aria-labelledby="landing-title">
+        <p class="eyebrow">GEOSPATIAL DECISION SUPPORT SYSTEM</p>
+        <h1 id="landing-title" class="title">SPK-SIG</h1>
+        <p class="subtitle">Prioritas Pengembangan Pariwisata Kabupaten Bogor</p>
+        <p class="description">Menggunakan metode AHP dan analisis GIS untuk mengidentifikasi serta menentukan kawasan pariwisata yang menjadi prioritas pengembangan.</p>
+        <button type="button" id="enter-dashboard-btn" class="cta">
+          <span>Jelajahi Dashboard</span>
+          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <ul class="meta">
+          <li>AHP × GIS</li>
+          <li>Tourism Development</li>
+          <li>Kabupaten Bogor</li>
+        </ul>
+      </section>
+
+      <p class="attribution">Final Academic Project · Universitas Tarumanagara</p>
+
+    </div>
+  </div>
+
+  <!-- ==================== DASHBOARD VIEW ==================== -->
+  <div id="dashboard-view" class="hidden bg-slate-100 flex flex-col h-screen overflow-hidden" aria-hidden="true">
+
+    <!-- TOP NAVBAR / HEADER -->
+    <header class="brand-header text-white shadow-md flex-none z-30">
+      <div class="px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        <!-- Title & Branding -->
+        <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
+          <button type="button" id="back-to-landing-btn" title="Kembali ke Halaman Awal" class="btn-header-ghost px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-1.5 flex-none">
+            <i class="fas fa-arrow-left text-[11px] text-slate-300"></i>
+            <span class="hidden sm:inline font-medium">Beranda</span>
+          </button>
+          <div class="w-8 h-8 sm:w-9 sm:h-9 bg-[#192440] border border-slate-600/40 rounded-lg flex items-center justify-center shadow-inner flex-none relative">
+            <i class="fas fa-layer-group text-sm sm:text-base text-slate-100"></i>
+            <span class="ambient-pink-dot absolute -top-0.5 -right-0.5"></span>
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-heading text-xs sm:text-sm md:text-base font-bold tracking-tight text-white flex items-center gap-2 truncate">
+              <span class="truncate">SPK-SIG PRIORITAS PENGEMBANGAN PARIWISATA</span>
+              <span class="hidden md:inline-block bg-white/10 text-slate-200 border border-white/15 text-[10px] font-semibold px-2 py-0.5 rounded flex-none">
+                Esri ArcGIS &amp; AHP
+              </span>
+            </h1>
+            <p class="text-[11px] text-slate-300/80 truncate">
+              Kabupaten Bogor • Program Studi Sistem Informasi, FTI Universitas Tarumanagara
+            </p>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center space-x-1.5 sm:space-x-2">
+          <button type="button" id="open-tutorial-btn" title="Buka Panduan Singkat" class="btn-header-ghost text-xs px-2.5 py-1.5 rounded-md flex items-center gap-1.5">
+            <i class="fas fa-question-circle text-[#FF4FA3]"></i>
+            <span class="hidden sm:inline">Panduan</span>
+          </button>
+          <button type="button" onclick="resetMapView()" class="btn-header-ghost text-xs px-2.5 sm:px-3 py-1.5 rounded-md flex items-center gap-1.5">
+            <i class="fas fa-compress-arrows-alt text-slate-300"></i>
+            <span class="hidden sm:inline">Reset Fokus Peta</span>
+          </button>
+          <button type="button" onclick="openAHPModal()" class="btn-header-primary text-xs font-medium px-3 sm:px-3.5 py-1.5 rounded-md flex items-center gap-1.5">
+            <i class="fas fa-calculator text-[#FF4FA3]"></i>
+            <span>Detail Matriks AHP</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI STATS BAR -->
+      <div class="brand-kpi-bar px-3 sm:px-4 py-1.5 flex flex-wrap items-center justify-between text-xs gap-2">
+        <div class="flex items-center space-x-3 sm:space-x-4 overflow-x-auto py-0.5">
+          <div class="flex items-center space-x-1.5 text-slate-300 whitespace-nowrap">
+            <span class="text-slate-400 text-[11px]">Total Destinasi:</span>
+            <b id="stat-total" class="text-white font-mono bg-white/10 px-1.5 py-0.5 rounded">5</b>
+          </div>
+          <div class="flex items-center space-x-1.5 text-slate-300 whitespace-nowrap">
+            <span class="text-slate-400 text-[11px]">Prioritas I:</span>
+            <b id="stat-p1" class="text-emerald-400 font-mono bg-emerald-950/60 border border-emerald-800/70 px-1.5 py-0.5 rounded">2</b>
+          </div>
+          <div class="flex items-center space-x-1.5 text-slate-300 whitespace-nowrap">
+            <span class="text-slate-400 text-[11px]">Prioritas II:</span>
+            <b id="stat-p2" class="text-amber-400 font-mono bg-amber-950/60 border border-amber-800/70 px-1.5 py-0.5 rounded">2</b>
+          </div>
+          <div class="flex items-center space-x-1.5 text-slate-300 whitespace-nowrap">
+            <span class="text-slate-400 text-[11px]">Prioritas III:</span>
+            <b id="stat-p3" class="text-rose-400 font-mono bg-rose-950/60 border border-rose-800/70 px-1.5 py-0.5 rounded">1</b>
+          </div>
+        </div>
+        <div class="flex items-center space-x-2 text-[11px] text-slate-300 whitespace-nowrap">
+          <i class="fas fa-check-circle text-emerald-400"></i>
+          <span>Konsistensi AHP: <b id="stat-cr" class="text-emerald-300 font-mono">0.0111 (CR &lt; 0.10)</b></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN VIEWPORT (SPLIT LAYOUT: MAP & DASHBOARD) -->
+    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
+
+      <!-- LEFT PANEL: ESRI ARCGIS MAP -->
+      <section class="relative flex flex-col h-[46vh] min-h-[280px] lg:h-full lg:flex-1">
+        <!-- Floating Map Filter Bar -->
+        <div id="priority-filter-bar" class="absolute top-3 left-3 right-14 sm:right-auto z-[400] bg-white/95 backdrop-blur-md rounded-lg shadow-md border border-slate-200/90 p-1.5 flex items-center space-x-1 text-xs overflow-x-auto max-w-[calc(100%-4.5rem)] sm:max-w-none">
+          <span class="text-[11px] font-semibold text-slate-500 px-1.5 hidden sm:inline">Filter:</span>
+          <button type="button" id="filter-btn-all" onclick="filterPriority('all')" class="btn-filter is-active font-medium px-2.5 py-1 rounded text-xs">
+            Semua (5)
+          </button>
+          <button type="button" id="filter-btn-Prioritas I" onclick="filterPriority('Prioritas I')" class="btn-filter font-medium px-2.5 py-1 rounded text-xs">
+            Prioritas I (2)
+          </button>
+          <button type="button" id="filter-btn-Prioritas II" onclick="filterPriority('Prioritas II')" class="btn-filter font-medium px-2.5 py-1 rounded text-xs">
+            Prioritas II (2)
+          </button>
+          <button type="button" id="filter-btn-Prioritas III" onclick="filterPriority('Prioritas III')" class="btn-filter font-medium px-2.5 py-1 rounded text-xs">
+            Prioritas III (1)
+          </button>
+        </div>
+
+        <!-- Compact Map Layer Settings Dropdown -->
+        <div class="absolute top-3 right-3 z-[450]">
+          <button type="button" id="layer-settings-btn" aria-expanded="false" aria-controls="layer-settings-popover" class="bg-white/95 hover:bg-white backdrop-blur-md text-[#10182D] border border-slate-200/90 rounded-lg shadow-md px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1.5 transition">
+            <i class="fas fa-sliders-h text-[#192440]"></i>
+            <span class="hidden sm:inline">Layer Peta</span>
+          </button>
+
+          <div id="layer-settings-popover" class="layer-popover is-closed absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-xl border border-slate-200 p-3 text-xs text-slate-700 z-[460]">
+            <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
+              <span class="font-heading font-bold text-[#10182D] text-[11px] uppercase tracking-wider">Pengaturan Layer ArcGIS</span>
+              <button type="button" id="layer-settings-close" class="text-slate-400 hover:text-slate-700 p-0.5" aria-label="Tutup pengaturan layer">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+
+            <div class="mb-3">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Peta Dasar (Basemap)</p>
+              <div id="basemap-options" class="space-y-1">
+                <label class="flex items-center gap-2 p-1.5 rounded-md hover:bg-slate-50 cursor-pointer">
+                  <input type="radio" name="basemap" value="topographic" checked class="accent-[#192440]">
+                  <span class="font-medium text-slate-700">ArcGIS Topographic (Kontur)</span>
+                </label>
+                <label class="flex items-center gap-2 p-1.5 rounded-md hover:bg-slate-50 cursor-pointer">
+                  <input type="radio" name="basemap" value="imagery" class="accent-[#192440]">
+                  <span class="font-medium text-slate-700">ArcGIS World Imagery (Satelit)</span>
+                </label>
+                <label class="flex items-center gap-2 p-1.5 rounded-md hover:bg-slate-50 cursor-pointer">
+                  <input type="radio" name="basemap" value="streets" class="accent-[#192440]">
+                  <span class="font-medium text-slate-700">ArcGIS Streets (Jalan)</span>
+                </label>
+                <label class="flex items-center gap-2 p-1.5 rounded-md hover:bg-slate-50 cursor-pointer">
+                  <input type="radio" name="basemap" value="darkgray" class="accent-[#192440]">
+                  <span class="font-medium text-slate-700">ArcGIS Dark Gray Canvas</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Layer Spasial (Overlay)</p>
+              <div id="overlay-options" class="space-y-1">
+                <label class="flex items-center gap-2 p-1.5 rounded-md hover:bg-slate-50 cursor-pointer">
+                  <input type="checkbox" data-overlay="markers" checked class="accent-[#192440] rounded">
+                  <span class="text-slate-700">Titik Objek Wisata (AHP)</span>
+                </label>
+                <label class="flex items-center gap-2 p-1.5 rounded-md hover:bg-slate-50 cursor-pointer">
+                  <input type="checkbox" data-overlay="buffers" checked class="accent-[#192440] rounded">
+                  <span class="text-slate-700">Buffer Jangkauan (3 km &amp; 5 km)</span>
+                </label>
+                <label class="flex items-center gap-2 p-1.5 rounded-md hover:bg-slate-50 cursor-pointer">
+                  <input type="checkbox" data-overlay="corridors" checked class="accent-[#192440] rounded">
+                  <span class="text-slate-700">Poligon Koridor Kewilayahan</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Map Element -->
+        <div id="map" class="flex-1"></div>
+
+        <!-- Floating Map Legend -->
+        <div class="absolute bottom-4 right-3 z-[400] bg-white/95 backdrop-blur-sm rounded-lg shadow-md border border-slate-200 text-[11px] w-52 sm:w-56 overflow-hidden">
+          <button type="button" id="legend-toggle-btn" class="w-full px-3 py-2 font-heading font-bold text-[#10182D] flex items-center justify-between hover:bg-slate-50 transition">
+            <span class="flex items-center gap-1.5">
+              <i class="fas fa-map-marked-alt text-[#192440]"></i>
+              <span>Legenda ArcGIS</span>
+            </span>
+            <i id="legend-chevron" class="fas fa-chevron-down text-[10px] text-slate-400 transition-transform"></i>
+          </button>
+          <div id="legend-body" class="px-3 pb-2.5 space-y-1.5 border-t border-slate-100 pt-2">
+            <div class="flex items-center space-x-2">
+              <span class="w-3 h-3 rounded-full bg-emerald-500 border border-white shadow-sm inline-block flex-none"></span>
+              <span class="text-slate-700">Prioritas I (Sangat Siap)</span>
+            </div>
+            <div class="flex items-center space-x-2">
+              <span class="w-3 h-3 rounded-full bg-amber-500 border border-white shadow-sm inline-block flex-none"></span>
+              <span class="text-slate-700">Prioritas II (Perbaikan Akses)</span>
+            </div>
+            <div class="flex items-center space-x-2">
+              <span class="w-3 h-3 rounded-full bg-rose-500 border border-white shadow-sm inline-block flex-none"></span>
+              <span class="text-slate-700">Prioritas III (Rintisan/Jauh)</span>
+            </div>
+            <div class="border-t border-slate-100 my-1 pt-1.5 space-y-1">
+              <div class="flex items-center space-x-2">
+                <span class="w-3.5 h-0.5 border-t-2 border-dashed border-emerald-600 inline-block flex-none"></span>
+                <span class="text-slate-600 text-[10px]">Buffer Jarak Primer (3 km)</span>
+              </div>
+              <div class="flex items-center space-x-2">
+                <span class="w-3.5 h-0.5 border-t-2 border-dashed border-slate-400 inline-block flex-none"></span>
+                <span class="text-slate-600 text-[10px]">Buffer Jarak Sekunder (5 km)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: DASHBOARD & DETAIL DRAWER -->
+      <aside class="w-full lg:w-[440px] xl:w-[480px] bg-white border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col flex-1 lg:flex-none lg:h-full z-20 shadow-lg min-h-0">
+
+        <!-- Panel Header -->
+        <div class="px-4 py-3 border-b border-slate-200 bg-slate-50/90 flex items-center justify-between flex-none">
+          <div class="flex items-center space-x-2">
+            <i class="fas fa-trophy text-amber-500 text-sm"></i>
+            <h2 class="font-heading text-xs font-bold uppercase tracking-wider text-[#10182D]">Hasil Perankingan AHP</h2>
+          </div>
+          <span class="text-[11px] text-slate-500">Klik baris untuk sorot peta</span>
+        </div>
+
+        <!-- Scrollable Content Area -->
+        <div class="flex-1 overflow-y-auto divide-y divide-slate-100">
+
+          <!-- Section 1: Ranking Table -->
+          <div class="p-3 sm:p-4">
+            <div class="overflow-x-auto rounded-lg border border-slate-200 shadow-sm">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-slate-100/90 text-[11px] font-semibold text-slate-600 uppercase tracking-wider border-b border-slate-200">
+                  <tr>
+                    <th class="py-2 px-3 text-center w-8">#</th>
+                    <th class="py-2 px-3">Kawasan Objek Wisata</th>
+                    <th class="py-2 px-3 text-center">Prioritas</th>
+                    <th class="py-2 px-3 text-right">Skor</th>
+                    <th class="py-2 px-2 text-center w-7"></th>
+                  </tr>
+                </thead>
+                <tbody id="ranking-table-body" class="divide-y divide-slate-100">
+                  <!-- Dynamically populated by app.js -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Section 2: Selected Destination Details -->
+          <div class="p-4 bg-white">
+            <div class="flex items-center justify-between mb-2.5">
+              <div class="flex items-center space-x-2">
+                <i class="fas fa-info-circle text-[#192440]"></i>
+                <h3 class="font-heading text-xs font-bold uppercase tracking-wider text-[#10182D]">Rincian Destinasi Terpilih</h3>
+              </div>
+              <span id="detail-card-badge" class="px-2 py-0.5 rounded text-xs font-bold badge-p1">Prioritas I</span>
+            </div>
+
+            <!-- Card Header with Photo & Title -->
+            <div class="flex space-x-3 mb-3">
+              <img id="detail-card-img" src="" alt="Thumbnail destinasi" class="w-20 h-20 object-cover rounded-lg border border-slate-200 shadow-sm flex-none">
+              <div class="flex-1 min-w-0">
+                <span id="detail-card-rank" class="text-[10px] font-bold text-[#192440] uppercase tracking-wide">Peringkat #1</span>
+                <h4 id="detail-card-name" class="font-heading font-bold text-sm text-slate-900 leading-snug truncate">TWA Gunung Pancar</h4>
+                <p id="detail-card-district" class="text-xs text-slate-500 mt-0.5">Kecamatan Babakan Madang</p>
+                <div class="mt-1.5 flex items-center space-x-2 text-[11px]">
+                  <span class="text-slate-500">Skor AHP:</span>
+                  <span id="detail-card-score" class="font-bold font-mono text-[#10182D] bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded">0.9068</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Description -->
+            <p id="detail-card-desc" class="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-lg border border-slate-200/80 mb-3">
+              Deskripsi destinasi...
+            </p>
+
+            <!-- 4A Criteria Scores Breakdown -->
+            <div class="mb-3.5">
+              <h5 class="text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-2 flex items-center justify-between">
+                <span>Evaluasi Kriteria 4A (Skala 1 - 5)</span>
+                <span class="text-[10px] text-slate-400 font-normal">Bobot AHP</span>
+              </h5>
+
+              <div class="space-y-2 text-xs">
+                <!-- K1 -->
+                <div>
+                  <div class="flex justify-between items-center text-[11px] mb-0.5">
+                    <span class="text-slate-700">Daya Tarik (Attraction - 46.58%)</span>
+                    <b id="score-k1" class="text-slate-900 font-mono">4.0 / 5</b>
+                  </div>
+                  <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                    <div id="bar-k1" class="bg-[#192440] h-2 rounded-full transition-all duration-500" style="width: 80%"></div>
+                  </div>
+                </div>
+
+                <!-- K2 -->
+                <div>
+                  <div class="flex justify-between items-center text-[11px] mb-0.5">
+                    <span class="text-slate-700">Aksesibilitas (Accessibility - 27.71%)</span>
+                    <b id="score-k2" class="text-slate-900 font-mono">4.5 / 5</b>
+                  </div>
+                  <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                    <div id="bar-k2" class="bg-sky-600 h-2 rounded-full transition-all duration-500" style="width: 90%"></div>
+                  </div>
+                </div>
+
+                <!-- K3 -->
+                <div>
+                  <div class="flex justify-between items-center text-[11px] mb-0.5">
+                    <span class="text-slate-700">Fasilitas (Amenity - 16.11%)</span>
+                    <b id="score-k3" class="text-slate-900 font-mono">4.5 / 5</b>
+                  </div>
+                  <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                    <div id="bar-k3" class="bg-teal-500 h-2 rounded-full transition-all duration-500" style="width: 90%"></div>
+                  </div>
+                </div>
+
+                <!-- K4 -->
+                <div>
+                  <div class="flex justify-between items-center text-[11px] mb-0.5">
+                    <span class="text-slate-700">Tata Kelola (Ancillary - 9.60%)</span>
+                    <b id="score-k4" class="text-slate-900 font-mono">4.5 / 5</b>
+                  </div>
+                  <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                    <div id="bar-k4" class="bg-emerald-500 h-2 rounded-full transition-all duration-500" style="width: 90%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Spatial Attribute Badges -->
+            <div class="grid grid-cols-2 gap-2 text-xs mb-3">
+              <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                <span class="text-[10px] text-slate-500 block">Karakteristik Koridor:</span>
+                <span id="detail-card-corridor" class="font-medium text-slate-800 text-[11px]">Koridor Sentul</span>
+              </div>
+              <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                <span class="text-[10px] text-slate-500 block">Elevasi Topografis:</span>
+                <span id="detail-card-elevation" class="font-medium text-slate-800 text-[11px]">± 300 - 800 mdpl</span>
+              </div>
+            </div>
+
+            <!-- Policy Recommendation Box -->
+            <div class="bg-[#10182D]/[0.04] border border-[#192440]/15 p-3 rounded-lg text-xs">
+              <h5 class="font-bold text-[#10182D] mb-1 flex items-center gap-1.5">
+                <i class="fas fa-bullseye text-[#FF4FA3]"></i>
+                <span>Rekomendasi Kebijakan Daerah:</span>
+              </h5>
+              <p id="detail-card-recommendation" class="text-slate-700 leading-relaxed text-[11px]">
+                Rekomendasi tindakan terarah untuk dinas pariwisata...
+              </p>
+            </div>
+          </div>
+
+          <!-- Section 3: Criteria Weights Breakdown -->
+          <div class="p-4 bg-slate-50">
+            <h4 class="font-heading text-xs font-bold uppercase tracking-wider text-[#10182D] mb-2.5 flex items-center gap-1.5">
+              <i class="fas fa-balance-scale text-slate-500"></i>
+              <span>Bobot Prioritas Kriteria (AHP Global)</span>
+            </h4>
+            <div id="criteria-weights-container" class="space-y-2">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Panel Footer / Group Credentials with Accessible Popover -->
+        <footer class="brand-footer px-3 sm:px-4 py-2.5 text-slate-300 text-[11px] flex-none flex items-center justify-between relative z-30">
+          <div id="team-credits-wrapper" class="relative">
+            <button type="button" id="team-credits-trigger" aria-expanded="false" aria-controls="team-credits-popover" class="inline-flex items-center gap-1.5 text-slate-300 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF4FA3] rounded px-1 py-0.5 transition">
+              <span class="ambient-pink-dot"></span>
+              <span>Dibuat oleh: <strong class="font-semibold text-white">Carlo, Rico, William</strong></span>
+              <i class="fas fa-chevron-up text-[9px] text-slate-400"></i>
+            </button>
+
+            <div id="team-credits-popover" role="dialog" aria-label="Anggota Tim Pengembang" class="credits-popover is-closed absolute bottom-full left-0 mb-2.5 w-64 rounded-xl bg-[#10182D] border border-slate-700/80 shadow-2xl p-3 text-xs text-slate-200 z-50">
+              <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-700/70">
+                <span class="font-heading font-bold text-[10px] uppercase tracking-wider text-slate-300">Tim Penyusun · FTI Untar</span>
+                <span class="ambient-pink-dot"></span>
+              </div>
+              <ul class="space-y-1.5 text-[11px]">
+                <li class="flex items-center justify-between gap-2">
+                  <span class="text-white font-medium">Carlo Rafael Kurniaji</span>
+                  <span class="font-mono text-slate-400">825240020</span>
+                </li>
+                <li class="flex items-center justify-between gap-2">
+                  <span class="text-white font-medium">Rico Tantono</span>
+                  <span class="font-mono text-slate-400">825240033</span>
+                </li>
+                <li class="flex items-center justify-between gap-2">
+                  <span class="text-white font-medium">William Liauw</span>
+                  <span class="font-mono text-slate-400">825240135</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <span class="text-slate-400 text-[10px] tracking-wide">UAS DS &amp; GIS 2026</span>
+        </footer>
+
+      </aside>
+
+    </main>
+  </div>
+
+  <!-- MODAL: DETAIL MATRIKS PERHITUNGAN AHP & UJI KONSISTENSI -->
+  <div id="ahp-modal" role="dialog" aria-modal="true" aria-labelledby="ahp-modal-title" class="fixed inset-0 z-[1000] modal-backdrop flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-300">
+
+      <!-- Modal Header -->
+      <div class="px-5 py-3.5 brand-header text-white flex items-center justify-between flex-none">
+        <div class="flex items-center space-x-2">
+          <i class="fas fa-square-root-variable text-[#FF4FA3] text-sm"></i>
+          <h3 id="ahp-modal-title" class="font-heading font-bold text-sm">Detail Matematis Pembobotan AHP &amp; Uji Konsistensi</h3>
+        </div>
+        <button type="button" onclick="closeAHPModal()" class="text-slate-400 hover:text-white transition" aria-label="Tutup modal AHP">
+          <i class="fas fa-times text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body (Scrollable) -->
+      <div class="p-5 overflow-y-auto space-y-4 text-xs text-slate-700">
+
+        <p class="leading-relaxed">
+          Pembobotan 4 kriteria utama (Konsep 4A Pariwisata) ditentukan menggunakan metode <i>Analytical Hierarchy Process (AHP)</i> oleh Thomas L. Saaty dengan skala penilaian perbandingan berpasangan 1 sampai 9.
+        </p>
+
+        <!-- Matriks 4x4 -->
+        <div>
+          <h4 class="font-heading font-bold text-[#10182D] mb-1.5 flex items-center gap-1.5">
+            <span>1. Matriks Perbandingan Berpasangan Antar-Kriteria (4 × 4)</span>
+          </h4>
+          <div class="overflow-x-auto border border-slate-200 rounded-lg">
+            <table class="w-full text-center border-collapse">
+              <thead class="bg-slate-100 text-[11px] font-semibold text-slate-700">
+                <tr>
+                  <th class="py-1.5 px-2 text-left bg-slate-200">Kriteria</th>
+                  <th class="py-1.5 px-2">K1 (Daya Tarik)</th>
+                  <th class="py-1.5 px-2">K2 (Aksesibilitas)</th>
+                  <th class="py-1.5 px-2">K3 (Fasilitas)</th>
+                  <th class="py-1.5 px-2">K4 (Tata Kelola)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 font-mono text-[11px]">
+                <tr>
+                  <td class="py-1.5 px-2 font-sans font-semibold text-left bg-slate-50">K1 (Daya Tarik)</td>
+                  <td class="py-1.5 px-2 font-bold text-[#192440]">1.0000</td>
+                  <td class="py-1.5 px-2">2.0000</td>
+                  <td class="py-1.5 px-2">3.0000</td>
+                  <td class="py-1.5 px-2">4.0000</td>
+                </tr>
+                <tr>
+                  <td class="py-1.5 px-2 font-sans font-semibold text-left bg-slate-50">K2 (Aksesibilitas)</td>
+                  <td class="py-1.5 px-2">0.5000</td>
+                  <td class="py-1.5 px-2 font-bold text-[#192440]">1.0000</td>
+                  <td class="py-1.5 px-2">2.0000</td>
+                  <td class="py-1.5 px-2">3.0000</td>
+                </tr>
+                <tr>
+                  <td class="py-1.5 px-2 font-sans font-semibold text-left bg-slate-50">K3 (Fasilitas)</td>
+                  <td class="py-1.5 px-2">0.3333</td>
+                  <td class="py-1.5 px-2">0.5000</td>
+                  <td class="py-1.5 px-2 font-bold text-[#192440]">1.0000</td>
+                  <td class="py-1.5 px-2">2.0000</td>
+                </tr>
+                <tr>
+                  <td class="py-1.5 px-2 font-sans font-semibold text-left bg-slate-50">K4 (Tata Kelola)</td>
+                  <td class="py-1.5 px-2">0.2500</td>
+                  <td class="py-1.5 px-2">0.3333</td>
+                  <td class="py-1.5 px-2">0.5000</td>
+                  <td class="py-1.5 px-2 font-bold text-[#192440]">1.0000</td>
+                </tr>
+                <tr class="bg-slate-100 font-bold text-slate-800">
+                  <td class="py-1.5 px-2 text-left font-sans">Jumlah Kolom (&Sigma;)</td>
+                  <td class="py-1.5 px-2">2.0833</td>
+                  <td class="py-1.5 px-2">3.8333</td>
+                  <td class="py-1.5 px-2">6.5000</td>
+                  <td class="py-1.5 px-2">10.0000</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Normalisasi & Vektor Bobot -->
+        <div>
+          <h4 class="font-heading font-bold text-[#10182D] mb-1.5">2. Normalisasi &amp; Vektor Bobot Prioritas (W)</h4>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div class="bg-indigo-50 border border-indigo-200 p-2.5 rounded-lg text-center">
+              <span class="text-[10px] text-indigo-700 font-semibold block">K1 (Daya Tarik)</span>
+              <span class="font-bold font-mono text-base text-indigo-900">46.58%</span>
+              <span class="text-[10px] text-indigo-600 block">(w1 = 0.4658)</span>
+            </div>
+            <div class="bg-sky-50 border border-sky-200 p-2.5 rounded-lg text-center">
+              <span class="text-[10px] text-sky-700 font-semibold block">K2 (Aksesibilitas)</span>
+              <span class="font-bold font-mono text-base text-sky-900">27.71%</span>
+              <span class="text-[10px] text-sky-600 block">(w2 = 0.2771)</span>
+            </div>
+            <div class="bg-teal-50 border border-teal-200 p-2.5 rounded-lg text-center">
+              <span class="text-[10px] text-teal-700 font-semibold block">K3 (Fasilitas)</span>
+              <span class="font-bold font-mono text-base text-teal-900">16.11%</span>
+              <span class="text-[10px] text-teal-600 block">(w3 = 0.1611)</span>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 p-2.5 rounded-lg text-center">
+              <span class="text-[10px] text-emerald-700 font-semibold block">K4 (Tata Kelola)</span>
+              <span class="font-bold font-mono text-base text-emerald-900">9.60%</span>
+              <span class="text-[10px] text-emerald-600 block">(w4 = 0.0960)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pengujian Konsistensi -->
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-lg p-3">
+          <h4 class="font-heading font-bold text-emerald-950 mb-1 flex items-center gap-1.5">
+            <i class="fas fa-check-double text-emerald-600"></i>
+            <span>3. Hasil Uji Konsistensi Logis (Consistency Ratio)</span>
+          </h4>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs mt-2">
+            <div><span class="text-slate-500 text-[10px] block">&lambda; Maksimum:</span> <b>4.0299</b></div>
+            <div><span class="text-slate-500 text-[10px] block">Consistency Index (CI):</span> <b>0.00998</b></div>
+            <div><span class="text-slate-500 text-[10px] block">Random Index (RI n=4):</span> <b>0.90</b></div>
+            <div><span class="text-slate-500 text-[10px] block">Consistency Ratio (CR):</span> <b class="text-emerald-700">0.0111 (1.11%)</b></div>
+          </div>
+          <p class="text-[11px] text-emerald-800 mt-2">
+            Karena <b>CR = 0.0111 &lt; 0.10 (10%)</b>, maka pembobotan kriteria terbukti <b>konsisten secara ilmiah</b> dan valid digunakan untuk penentuan prioritas pengembangan daerah.
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-2.5 bg-slate-100 border-t border-slate-200 flex justify-end flex-none">
+        <button type="button" onclick="closeAHPModal()" class="text-xs bg-[#192440] hover:bg-[#10182D] text-white font-medium px-4 py-1.5 rounded-md transition">
+          Tutup
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ONBOARDING TUTORIAL (LIGHTWEIGHT, NON-BLOCKING) -->
+  <div id="onboarding-tutorial" role="dialog" aria-labelledby="tutorial-title" aria-modal="false" class="fixed bottom-4 left-4 right-4 sm:left-6 sm:right-auto sm:w-[350px] z-[900] hidden">
+    <div class="tutorial-card rounded-xl p-4 text-white">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-2">
+          <span class="ambient-pink-dot"></span>
+          <span id="tutorial-step-label" class="text-[10px] font-semibold uppercase tracking-widest text-slate-300">Langkah 1 dari 3</span>
+        </div>
+        <button type="button" id="tutorial-skip-btn" class="text-[11px] text-slate-400 hover:text-white transition">
+          Lewati
+        </button>
+      </div>
+
+      <h3 id="tutorial-title" class="font-heading font-bold text-sm text-white mb-1">Filter Prioritas</h3>
+      <p id="tutorial-desc" class="text-xs text-slate-300 leading-relaxed mb-3.5">
+        Gunakan tombol filter di pojok kiri atas peta untuk menyaring destinasi berdasarkan kategori Prioritas I, II, atau III.
+      </p>
+
+      <div class="flex items-center justify-between pt-2 border-t border-white/10">
+        <div id="tutorial-dots" class="flex items-center gap-1.5">
+          <span class="w-4 h-1.5 rounded-full bg-[#FF4FA3] transition-all"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-white/25 transition-all"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-white/25 transition-all"></span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" id="tutorial-prev-btn" class="hidden text-xs text-slate-300 hover:text-white px-2.5 py-1 rounded-md border border-white/15 hover:bg-white/10 transition">
+            Kembali
+          </button>
+          <button type="button" id="tutorial-next-btn" class="text-xs font-semibold bg-white text-[#10182D] hover:bg-slate-100 px-3 py-1.5 rounded-md transition">
+            Berikutnya
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION LOGIC -->
+  <script src="landing.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

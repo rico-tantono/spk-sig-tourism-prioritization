@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": "spk-sig-wisata-bogor",
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "/index.html"
+    }
+  ]
+}
